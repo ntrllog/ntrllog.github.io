@@ -36,6 +36,8 @@
         <li><a class="dropdown-item" href="#gainingaccessappandos">Phase 3: Gaining Access Using Application and Operating System Attacks</a></li>
         <li><a class="dropdown-item" href="#gainingaccessnetwork">Phase 3: Gaining Access Using Network Attacks</a></li>
         <li><a class="dropdown-item" href="#dosattacks">Phase 3: Denial-of-Service Attacks</a></li>
+        <li><a class="dropdown-item" href="#maintainingaccess">Phase 4: Maintaining Access</a></li>
+        <li><a class="dropdown-item" href="#coveringtracks">Phase 5: Covering Tracks and Hiding</a></li>
         <li><a class="dropdown-item" href="#appendix">Appendix</a></li>
         <li><a class="dropdown-item" href="#cryptography">A1) Cryptography</a></li>
         <li><a class="dropdown-item" href="#linklayersecurity">A2) Link Layer Security</a></li>
@@ -582,6 +584,21 @@
       </div>
       <p>The most useful command to force the computer to run is to open the command shell, because then the attacker can run any command they want on the shell.</p>
       <h4>Finding Buffer Overflow Vulnerabilities</h4>
+      <div class="ln-box">
+        <p>There are several C/C++ functions that copy data into a memory location without checking whether the data will go out of bounds.</p>
+        <ul>
+          <li>fgets</li>
+          <li>gets</li>
+          <li>getws</li>
+          <li>sprintf</li>
+          <li>strcat</li>
+          <li>strcpy</li>
+          <li>strncpy</li>
+          <li>scanf</li>
+          <li>memcpy</li>
+          <li>memmove</li>
+        </ul>
+      </div>
       <p>How do attackers know a program is susceptible to a stack-based buffer overflow attack, especially if they don't have access to the source code? One way is to analyze the program by using a debugger. A debugger can show the outputs of a CPU's registers, including the value of the return pointer.</p>
       <p>Suppose the attacker enters a string of As ("AAA...AAA") and sees this when they inspect the return pointer:</p>
       <div class="ln-center">
@@ -1052,6 +1069,324 @@
           <li>Fraggle - broadcast attack tool (obsolete)</li>
           <li>Papasmurf - broadcast attack tool (obsolete)</li>
           <li>Tribe Flood Network 2000 - DDoS tool (obsolete)</li>
+        </ul>
+      </div>
+      <h2 id="maintainingaccess">Phase 4: Maintaining Access</h2>
+      <p>After gaining access to a system, attackers would also like to establish a way to maintain that access so that they can get in again anytime they want.</p>
+      <h3>Trojan Horses</h3>
+      <p>A Trojan horse is a software program that looks harmless or useful but is actually dangerous. Usually, attackers trick users into installing these programs.</p>
+      <h3>Backdoors</h3>
+      <p>A backdoor is a way for an attacker to access a machine using an alternative entry method. For example, an attacker can configure SSH on the machine so that they don't need to enter a username and password to log in (bonus points if they configure SSH to listen on a port other than port 22).</p>
+      <p>A backdoor ensures that an attacker can maintain their access even if the system configuration changes.</p>
+      <div class="ln-box">
+        <p>Once an attacker gets access to a system, it's in their best interest to make sure that other attackers can't get in as well. Maybe they don't want someone else to steal the credit or to make a mistake that gets both of them caught. To prevent other attackers from getting in, the attacker hardens the system (e.g., installing security patches, shutting down unnecessary services).</p>
+      </div>
+      <h4>Netcat as a Backdoor on UNIX Systems</h4>
+      <p>We saw earlier that attackers can set up a Netcat listener to send back a reverse shell. This is another example of a backdoor.</p>
+      <div class="ln-box">
+        <p>This command sets up a listener on port 12345.</p>
+        <div class="ln-center">
+          <p><code>nc -l -p 12345 -e /bin/sh</code>
+        </div>
+        <p>Anyone -- not just the attacker -- can connect to the machine on port 12345. So one thing an attacker can do to ensure that only they can connect to port 12345 is to set up simple authentication around Netcat.</p>
+      </div>
+      <h3>The Devious Duo: Backdoors Melded into Trojan Horses</h3>
+      <p>A Trojan horse is a convenient way for an attacker to install a backdoor.</p>
+      <h3>Nasty: Application-Level Trojan Horse Backdoor Tools</h3>
+      <p>As the name implies, an application-level Trojan horse backdoor is an application installed on a system that gives the attacker a backdoor.</p>
+      <h4>Remote-Control Backdoors</h4>
+      <p>A remote-control backdoor allows an attacker to control the machine. For example, they can read/modify/destroy all information on the system or stop critical system services.</p>
+      <h4>What Can a Remote-Control Backdoor Do?</h4>
+      <table class="table">
+        <tr>
+          <th>Remote-Control Backdoor Capability</th>
+          <th>Possible Uses for an Attacker</th>
+        </tr>
+        <tr>
+          <td>Open pop-ups on the screen</td>
+          <td>Trick the user into entering sensitive information, such as their password</td>
+        </tr>
+        <tr>
+          <td>Log keystrokes</td>
+          <td>Gather sensitive information</td>
+        </tr>
+        <tr>
+          <td>List detailed system information</td>
+          <td>Gather information about the machine</td>
+        </tr>
+        <tr>
+          <td>View, copy, rename, delete, search, or compress any file on the system</td>
+          <td>Control the file system</td>
+        </tr>
+        <tr>
+          <td>Edit system settings</td>
+          <td>Reconfigure the system</td>
+        </tr>
+        <tr>
+          <td>List, spawn, and kill processes</td>
+          <td>Control applications and services on the machine</td>
+        </tr>
+        <tr>
+          <td>Redirect packets</td>
+          <td>Set up relays to hide the actual location of the attacker</td>
+        </tr>
+        <tr>
+          <td>GUI control</td>
+          <td>View victim's screen and control keyboard and mouse</td>
+        </tr>
+        <tr>
+          <td>Remote shell</td>
+          <td>Execute any command on the system</td>
+        </tr>
+        <tr>
+          <td>Stream video from a camera</td>
+          <td>Watch the victim</td>
+        </tr>
+        <tr>
+          <td>Stream audio from a microphone</td>
+          <td>Listen to the victim</td>
+        </tr>
+        <tr>
+          <td>Sniffers</td>
+          <td>Capture packets on the LAN</td>
+        </tr>
+      </table>
+      <h5>Build Your Own Trojans Without Any Programming Skill!</h5>
+      <p>One of the most popular ways to get these backdoors installed is by sending emails containing an attachment that implements an application-level Trojan horse backdoor.</p>
+      <p>Alternatively, attackers can hide their backdoor in a separate legitimate application by bundling both into one program that looks like the legitimate application. So when a user looks for and installs the "legitimate" application, they won't realize they're also installing the backdoor.</p>
+      <p>There are wrapping programs that do this bundling automatically, allowing anyone to create a Trojan horse without doing any programming.</p>
+      <div class="ln-box">
+        <p>Attackers can encrypt the malicious code before the wrapping process so that antivirus programs won't detect it. The wrapper would also include a decryption mechanism so that the malicious code can be decrypted and run.</p>
+      </div>
+      <h5>But Where Are My Victims?</h5>
+      <p>Suppose an attacker gets a victim to install a backdoor via email. Then suppose the victim forwards the email to other people and they also unknowingly install the backdoor. And then those people forward it to other people and so on.</p>
+      <p>Even though all those machines now have backdoors installed, the attacker doesn't know who all those people are. To solve this, attackers can include a notification functionality so that the attacker gets notified whenever someone installs their backdoor.</p>
+      <h5>Trojan Horses of a Different Color: Phishing Attacks and URL Obfuscation</h5>
+      <p>The backdoor doesn't have to come from the email attachment. Instead, the email can contain a link that points to a website controlled by the attacker. These are called phishing emails.</p>
+      <p>Links can point to somewhere other than what the text displays.</p>
+      <div class="ln-center">
+        <p><code>&lt;a href="notgoogle.com"&gt;google.com&lt;/a&gt;</code></p>
+      </div>
+      <p>So this might not work on people who know about this. However, attackers can hide the href using hexadecimal.</p>
+      <div class="ln-center">
+        <p><code>&lt;a href="https://%67%6F%6F%67%6C%65%2E%63%6F%6D"&gt;google.com&lt;/a&gt;</code></p>
+        <p>(this will actually go to google.com, but the point is that this could be anything and it wouldn't be obvious)</p>
+      </div>
+      <h3>Also Nasty: The Rise of the Bots</h3>
+      <p>Remote-control backdoors are designed to control one machine at a time. To control many machines at once, attackers can deploy bots. Bots are software programs that perform automated actions. A group of bots is called a bot-net.</p>
+      <p>Most bots include numerous actions that the bot can perform when it receives a command from the attacker. But if there are many bots, it's not feasible for the attacker to send a command to each bot one by one. One way to coordinate all the bots is to configure them to listen to a single channel so that the attacker just needs to send commands to that channel.</p>
+      <p>Another way to coordinate the bots is by using a peer-to-peer protocol. Essentially, the bots discover more bots and keep each other up to date with the latest commands that need to be run.</p>
+      <h4>Distributing Bots: The Worm-Bot Feedback Loop</h4>
+      <p>Worms are programs that look for ways to spread itself to other machines. Attackers use worms to spread bots.</p>
+      <p>The way it works is that the attacker installs bots and uses them to distribute worms containing bots. The worms then spread to other machines, carrying the bots with them.</p>
+      <h3>Additional Nastiness: Spyware Everywhere!</h3>
+      <p>Spyware is software that spies on users. They can collect information such as browsing behavior and keystrokes, and the consequences can be stuff like targeted ads, tampered search results, or identify theft.</p>
+      <p>The most common way they get installed is by users unknowingly installing them. For example, either by installing programs that come with spyware bundled or by browsing to an infected site with a vulnerable browser.</p>
+      <h3>Defenses Against Application-Level Trojan Horse Backdoors, Bots, and Spyware</h3>
+      <ul>
+        <li>use antivirus + antispyware tools</li>
+        <li>look for unusual ports</li>
+        <li>only run software from trusted developers</li>
+        <li>verify the integrity (digital fingerprint/signature) of software programs</li>
+      </ul>
+      <div class="ln-box">
+        <p>Spyware makers have sued antivirus companies, claiming that their programs aren't malicious. They argue that their programs help customize the user's Web experience and that they include licensing agreements that users must agree to before installing them.</p>
+        <p>Antivirus programs get around this by labeling spyware as Potentially Unwanted Programs (PUP).</p>
+      </div>
+      <h3>Even Nastier: User-Mode Rootkits</h3>
+      <p>The problem (for attackers) with application-level Trojan horse backdoors is that they're often detectable because the backdoors are separate programs running on a machine. User-mode rootkits are a different class of Trojan horse backdoors that don't have this problem. User-mode rootkits are operating system executables that have been altered or modified by the attacker.</p>
+      <h4>Linux/UNIX User-Mode Rootkits</h4>
+      <p>I guess technically, rootkits are just modified versions of operating system programs while rootkit backdoors are modified versions of operating system programs that provide an attacker backdoor access.</p>
+      <h5>Linux/UNIX User-Mode Rootkit Backdoors</h5>
+      <p>When a user logs in to a Linux computer, the computer runs the <code>/bin/login</code> program to perform the login process. A user-mode rootkit could modify the <code>login</code> program to always accept a specific password. Furthermore, <code>login</code> records all user logins in the <code>wtmp</code> (login history) and <code>utmp</code> (current sessions) files, and the rootkit could modify <code>login</code> to not record the attacker's login history.</p>
+      <h5>Additional Linux/UNIX User-Mode Rootkit Hiding Techniques</h5>
+      <table class="table">
+        <tr>
+          <th>Program Rootkit Replaces</th>
+          <th>Program's Original Function</th>
+          <th>Behavior of Rootkit Version</th>
+        </tr>
+        <tr>
+          <td>du</td>
+          <td>Shows how much disk space is available</td>
+          <td>Excludes data for tools/software/files planted by the attacker</td>
+        </tr>
+        <tr>
+          <td>find</td>
+          <td>Allows a user to find files</td>
+          <td>Excludes data for tools/software/files planted by the attacker</td>
+        </tr>
+        <tr>
+          <td>ls</td>
+          <td>Shows the contents of a directory</td>
+          <td>Excludes data for tools/software/files planted by the attacker</td>
+        </tr>
+        <tr>
+          <td>netstat</td>
+          <td>Shows processes listening on various ports</td>
+          <td>Lies about whether ports are open</td>
+        </tr>
+        <tr>
+          <td>ps</td>
+          <td>Shows what processes are running</td>
+          <td>Excludes data for processes started by the attacker</td>
+        </tr>
+        <tr>
+          <td>syslogd</td>
+          <td>Logs various events in system logs</td>
+          <td>Excludes actions performed by the attacker</td>
+        </tr>
+      </table>
+      <h5>User-Mode Rootkits: Covering the Tracks</h5>
+      <p>If a system administrator checks the modification dates of these programs and notices that the dates are unexpected, then it's a big tip-off that those programs could be rootkits. It's pretty easy to change the modification time in Linux, and rootkits generally do this to remain undetected.</p>
+      <h4>Windows User-Mode Rootkits</h4>
+      <p>Instead of modifying system files, Windows user-mode rootkits modify system processes. For example, Windows Task Manager displays a list of running processes, and a user-mode rootkit would alter Task Manager's memory so that the attacker's processes don't show up in Task Manager.</p>
+      <div class="ln-box">
+        <p>Windows rootkits work this way for two reasons:</p>
+        <ul>
+          <li>Windows has a built-in file integrity checker called Windows Resource Protection (formerly Windows File Protection) that prevents unverified changes to critical system files.</li>
+          <li>Windows makes it easy for one process to connect to and modify another process.</li>
+        </ul>
+      </div>
+      <h5>Windows User-Mode Rootkit Hiding Tactics</h5>
+      <p>Windows programs use API calls to work. For example, Windows File Explorer uses a specific set of API calls to determine which files are present on the machine. Task Manager uses the NtQuerySystemInformation API call to get the list of running processes.</p>
+      <p>The programs have in their memory a table of APIs and where the code for those functions exist. So the table has an entry for NtQuerySystemInformation and the address of the function that should be called for that API. Rootkits modify the address in the program's table so that it points to a different function, specifically one that the attacker wrote to filter out the attacker's running processes. This method of overwriting API calls is called API hooking.</p>
+      <h5>Implementing Windows User-Mode Rootkit Backdoors</h5>
+      <p>In addition to API hooking for stealth capabilities, many Windows user-mode rootkits include a command-shell backdoor that offers up cmd.exe access across the network, similar to the way Netcat does.</p>
+      <h3>Defending Against User-Mode Rootkits</h3>
+      <ul>
+        <li>prevent attackers from getting root access
+          <ul>
+            <li>stronger authorization, patching, no unnecessary services, etc.</li>
+          </ul>
+        </li>
+        <li>periodically verify the integrity of critical system files
+          <ul>
+            <li>create a read-only database of hashes for critical system files, store these hashes offline, and periodically compare hashes of active programs to the stored hashes</li>
+          </ul>
+        </li>
+      </ul>
+      <h4>Uh-oh ... They Rootkitted Me. How Do I Recover?</h4>
+      <p>If critical system files have been altered, simply replacing them with the original versions is not enough because the attacker might have installed a way for the rootkit to be reinstalled. For example, the attacker might have altered Solitaire so that when it runs, it reinstalls the rootkit.</p>
+      <p>The best way to get rid of the rootkit is to restore the system from a trusted backup (or just reinstall everything, including the operating system).</p>
+      <h3>Nastiest: Kernel-Mode Rootkits</h3>
+      <p>The kernel is the fundamental part of the operating system that controls access to network devices, processes, system memory, disks, etc. Essentially, anything that happens on a computer is controlled and coordinated by the kernel.</p>
+      <p>Kernel-mode rootkits modify the underlying kernel itself, allowing attackers to control the computer at the most fundamental level.</p>
+      <div class="ln-box">
+        <p>Kernel-mode rootkits are installed primarily through drivers. A driver is a piece of software that lets the operating system talk to a piece of hardware without needing to know how that hardware works.</p>
+      </div>
+      <h4>The Power of Execution Redirection</h4>
+      <p>Instead of controlling how the operating system executables run, kernel-mode rootkits control which executables run. For example, if the user logs in, the kernel would normally call the <code>login</code> program to handle the login. But a kernel-mode rootkit would call a different program instead of <code>login</code> to handle the login, like <code>/bin/backdoor_login</code>. This feature that intercepts calls and maps those calls to run something else is called execution redirection.</p>
+      <h4>File Hiding with Kernel-Mode Rootkits</h4>
+      <p>Kernel-mode rootkits can hide files at the kernel level. So a kernel-mode rootkit can modify the kernel to lie to <code>ls</code> (or any file listing program).</p>
+      <h4>Process Hiding with Kernel-Mode Rootkits</h4>
+      <p>Kernel-mode rootkits can also hide running processes. So a kernel-mode rootkit can modify the kernel to lie to <code>ps</code> (or any process listing program).</p>
+      <h4>Network Hiding with Kernel-Mode Rootkits</h4>
+      <p>Kernel-mode rootkits can also hide open ports. So a kernel-mode rootkit can modify the kernel to lie to <code>netstat</code> (or any port listing program). The one caveat with this is that outside machines performing a port scan of the target machine will see that the port is open.</p>
+      <h3>Defending Against Kernel-Mode Rootkits</h3>
+      <ul>
+        <li>prevent attackers from getting root access
+          <ul>
+            <li>stronger authorization, patching, no unnecessary services, etc.</li>
+          </ul>
+        </li>
+        <li>use automated rootkit checkers</li>
+        <li>perform independent port scans</li>
+      </ul>
+      <div class="ln-box">
+        <h3>Tools</h3>
+        <ul>
+          <li>Netcat - backdoor</li>
+          <li>Tripwire - file integrity checker</li>
+        </ul>
+      </div>
+      <h2 id="coveringtracks">Phase 5: Covering Tracks and Hiding</h2>
+      <p>In the process of gaining access and installing backdoors, attackers would want to make sure that they don't leave evidence behind indicating that a system has been taken over.</p>
+      <h3>Hiding Evidence by Altering Event Logs</h3>
+      <p>Events such as failed logins, errors, stopped/restarted services, and file access can be logged, so an attacker would want those events removed from the logs. As easy as it would be to delete all the logs, it would also be fairly noticeable. Ideally (for the attacker), only the attacker's actions would be removed from the logs.</p>
+      <h4>Attacking Event Logs in Windows</h4>
+      <p>On ancient versions of Windows, events used to be logged in .evt files.</p>
+      <ul>
+        <li>SECEVENT.EVT: security-related events, such as failed login attempts, policy changes, and failed file access attempts</li>
+        <li>SYSEVENT.EVT: system events, such as driver failure and service failure</li>
+        <li>APPEVENT.EVT: events associated with applications</li>
+      </ul>
+      <p>These files are written in a specific binary format.</p>
+      <div class="ln-box">
+        <p>On Windows 11, the logs are Security.evtx, System.evtx, and Application.evtx.</p>
+      </div>
+      <p>Since they're in a binary format, the logs can't simply be edited using a text editor. There are tools out there that can edit these log files (as long as the user running them has admin access).</p>
+      <h4>Attacking System Logs and Accounting Files in Linux and UNIX</h4>
+      <p>On the other hand, most logs in Linux are written in regular ASCII text, so an attacker with root access can simply use a text editor to modify them. The attacker would look at the <code>syslogd</code> configuration file in <code>/etc/syslog.conf</code> to see where the logs are.</p>
+      <h5>Altering Accounting Entry Files in Linux and UNIX</h5>
+      <p>The main accounting files are <code>utmp</code> (current logins), <code>wtmp</code> (login history), and <code>lastlog</code> (last login of each user). These logs are written in a special binary format.</p>
+      <h4>Altering Linux and UNIX Shell History Files</h4>
+      <p><code>.bash_history</code> stores a list of all commands that were recently entered by the user into the command line. So if an attacker takes over a user's account or creates a new account, then the shell history file for that user will contain all the commands entered by the attacker.</p>
+      <p>The length of a shell history file can be configured to be 0 so that no history is maintained, but this can be a noticeable change.</p>
+      <p>Instead, since shell histories are written in regular ASCII text, the attacker can simply remove the lines they want to remove. But there's a catch: the command to edit the file will show up in the shell history! To get around this, the attacker can kill the shell instead of gracefully exiting. This is because the shell stores all the commands in memory and writes to the history only when the shell gracefully exits.</p>
+      <h3>Defenses Against Log and Accounting File Attacks</h3>
+      <ul>
+        <li>activate logging</li>
+        <li>set proper permissions on log files</li>
+        <li>set up a separate logging server
+          <ul>
+            <li>configure <code>syslogd</code> to redirect logs to the server</li>
+            <li>add the IP address of the server to <code>/etc/hosts</code> on a machines so that they don't have to use DNS to resolve the logging server's IP address</li>
+          </ul>
+        </li>
+        <li>encrypt log files</li>
+        <li>make log files append only so that they can't be edited</li>
+      </ul>
+      <h3>Creating Difficult-to-Find Files and Directories</h3>
+      <p>Another way for attackers to hide their presence is to create hidden directories and files to store their tools, sniffed passwords, and whatever else they need to store.</p>
+      <h4>Creating Hidden Files and Directories in UNIX</h4>
+      <p>Files and directories are hidden in Linux by adding a <code>.</code> in front of their name.</p>
+      <div class="ln-box">
+        <p>An even subtler way to create hidden files or directories is to name them with a period followed by one or more spaces.</p>
+        <div class="ln-center">
+          <img class="img-fluid ln-image-small" src="../pictures/security/hidden_files.jpg">
+          <p>(I'm borrowing this picture from Counter Hack Reloaded)</p>
+        </div>
+        <p>This is because <code>ls -a</code> will show <code>.</code> and <code>..</code> as part of the output.</p>
+      </div>
+      <h4>Creating Hidden Files in Windows</h4>
+      <p>Files and directories in Windows can be hidden by turning on the "hidden" attribute in their properties. However, it's just as easy to allow hidden files to be shown.</p>
+      <p>A subtler way to hide information is to use Alternate Data Streams (ADS). A file or directory can have "streams" of data associated with it, and those streams can contain any type of information.</p>
+      <div class="ln-box">
+        <p>Even an .exe file can be added to a stream. Old versions of Windows allowed executables to be directly executed from ADS.</p>
+      </div>
+      <h3>Defenses from Hidden Files</h3>
+      <ul>
+        <li>use file integrity checking tools to make sure no additional data, files, or directories have been hidden in them</li>
+        <il>use host-based IDS tools and antivirus tools to check for malicious hidden files</li>
+      </ul>
+      <h3>Hiding Evidence on the Network: Covert Channels</h3>
+      <p>If an attacker installs a backdoor and needs to communicate with it to control the victim machine, the attacker would also like to hide their network traffic. They can do this by establishing a covert channel, which is a mechanism for hiding data.</p>
+      <p>In order to set up a covert channel, the attacker needs to install a covert channel server on the victim machine so that it listens for the disguised data.</p>
+      <h4>Tunneling</h4>
+      <p>Covert channels often work by embedding data inside a protocol that is allowed to access the network. This technique is called tunneling.</p>
+      <h5>Loki: Covert Channels Using ICMP</h5>
+      <p>ICMP messages are typically used to send diagnostic information about a network. Anyone (humans, routers, simple firewalls) seeing ICMP traffic would think that someone is running ping or traceroute. So an attacker can hide their data in ICMP messages, and if no one carefully examines the packets, the attacker's messages would look like normal ping traffic.</p>
+      <p>As mentioned before, an additional benefit of using ICMP is that there is no port that needs to be open.</p>
+      <h5>Reverse WWW Shell: Covert Channels Using HTTP</h5>
+      <p>Attackers can also tunnel their data through HTTP. Anyone (humans, routers, simple firewalls) seeing HTTP traffic would think that someone is browsing the Web.</p>
+      <p>The catch is that the attacker cannot initiate the communication. After all, when you're browsing the Web, you initiate the requests; the Internet doesn't initiate requests to you. To simulate normal Web browsing behavior, the covert channel server has to reach out to the attacker periodically.</p>
+      <h5>More Covert Channels: Using the TCP and IP Headers to Carry Data with Covert_TCP and Nushu</h5>
+      <p>Covert channels can also be established by inserting data into the header fields of a protocol, either taking advantage of unused fields or misusing a field. For example, data can be inserted into the IP ID field, TCP sequence number field, or TCP ack number field.</p>
+      <div class="ln-box">
+        <p>With other fields, there is a risk that routers can alter them.</p>
+      </div>
+      <h3>Defenses Against Covert Channels</h3>
+      <ul>
+        <li>prevent attackers from getting root access</li>
+        <li>know which processes are normal/expected</li>
+        <li>use network-based IDS</li>
+      </ul>
+      <div class="ln-box">
+        <h3>Tools</h3>
+        <ul>
+          <li>Loki - tunneling (obsolete)</li>
+          <li>Reverse WWW Shell - tunneling</li>
         </ul>
       </div>
       <h2 id="appendix">Appendix</h2>
