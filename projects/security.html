@@ -44,6 +44,7 @@
         <li><a class="dropdown-item" href="#vpns">A3) VPNs</a></li>
         <li><a class="dropdown-item" href="#ipsec">A4) IPsec</a></li>
         <li><a class="dropdown-item" href="#networkaccesscontrol">A5) Network Access Control</a></li>
+        <li><a class="dropdown-item" href="#windows">A6) Windows NT/2000/XP/2003 Overview</a></li>
       </ul>
     </div>
     <div class="container ln-line-height">
@@ -1408,7 +1409,7 @@
       </div>
       <div class="ln-box">
         <h4>No Nonrepudiation</h4>
-        <p>Suppose I receive an encrypted message saying that you'll pay me $1000. The problem for you is that you never sent that message to me. Since we both have the same key, I encrypted that message and sent it to myself, making it look like it was from you.</p>
+        <p>Suppose I receive an encrypted message saying that you'll pay me $1000. The problem for you is that you never sent that message to me. Since we both have the same key, I could've encrypted that message and sent it to myself, making it look like it was from you.</p>
       </div>
       <h3>Asymmetric, or Public Key, Cryptography</h3>
       <p>Asymmetric cryptography provides key management benefits and nonrepudiation by using a public key and private key system. Each person gets a pair of keys uniquely assigned to them. Either key can be used to encrypt information, but only the other key can be used to decrypt. That is, if the public key is used to encrypt, only the private key can be used to decrypt. And if the private key is used to encrypt, only the public key can be used to decrypt. As their names imply, the public key is visible to the public while the private key is meant to be used only by the owner.</p>
@@ -1470,7 +1471,7 @@
       </div>
       <h3>Protocol Filtering and Controlling LAN Floods</h3>
       <p>Broadcast floods can be controlled.</p>
-      <p>One way is with threshold limits can be set for broadcast traffic. For example, a rule can specify that, at any second, if more than 75% of the traffic consists of broadcast traffic, then all additional broadcast traffic will be dropped for that one-second period.</p>
+      <p>One way is to set threshold limits for broadcast traffic. For example, a rule can specify that, at any second, if more than 75% of the traffic consists of broadcast traffic, then all additional broadcast traffic will be dropped for that one-second period.</p>
       <p>Another way is to use protocol filtering to allow only certain protocols to send broadcasts. A protocol group can be defined to have certain protocols and ports associated with that group. Then, broadcast messages from only those protocols will be sent to only those ports.</p>
       <h3>Private VLANs</h3>
       <p>A normal VLAN allows all devices connected to the switch to communicate with each other. This means that if a device is compromised, other devices on the same VLAN can be attacked from the compromised device.</p>
@@ -1608,7 +1609,7 @@
         <li>Authenticating both sides</li>
         <li>Managing keys after the exchange</li>
       </ul>
-      <p>IKE is a two-phase protocol. It first operates in main mode (or aggressive mode), then it switches to quick mode.</p>
+      <p>IKE is a two-phase protocol. It first operates in main mode, then it switches to quick mode.</p>
       <p>Roughly speaking, quick mode is used to establish the rules for how the tunnel will be built while main mode is used to establish the rules for how to protect the negotiations in quick mode.</p>
       <div class="ln-box">
         <p>Here's an analogy for main mode vs quick mode. Imagine that two business people want to discuss a private deal, but they don't want to discuss it out in public where they can be overheard. So they first establish a secure way to communicate (main mode) and then use that protected communication to talk about the deal (quick mode).</p>
@@ -1903,6 +1904,72 @@
         <li>Accounting-Response</li>
       </ul>
       <p>Like in TACACS+, the Accounting-Request contains what the NAS wants the RADIUS server to log. The RADIUS server responds, indicating to the NAS that the RADIUS server successfully recorded what was in the Accounting-Request. (Unlike in TACACS+, there is no message sent when the RADIUS server fails to record the message.)</p>
+      <h2 id="windows">A6) Windows NT/2000/XP/2003 Overview</h2>
+      <p>Yeah, this book is old.</p>
+      <h3>Windows Domains: Grouping Machines Together</h3>
+      <p>A domain is a group of Windows machines that share an authentication database. An authentication database contains usernames and passwords for users in a domain. Once users are logged in to the domain, they can access all the resources and services they have access to.</p>
+      <div class="ln-box">
+        <p>This concept is called single sign-on. Without it, users would have to log in to each individual server to use the resource they want.</p>
+      </div>
+      <div class="ln-box">
+        <p>The authentication database is sometimes called the SAM database because it is stored in a file that is named for the Security Accounts Manager.</p>
+      </div>
+      <p>There is a Primary Domain Controller (PDC) that keeps and updates the master copy of the authentication database, and Backup Domain Controllers (BDC) serve as the backups.</p>
+      <h3>Shares: Accessing Resources Across the Network</h3>
+      <p>A share is a connection (usually remote) to a particular network device such as a hard drive.</p>
+      <div class="ln-box">
+        <p>It's similar to NFS in Linux. A share can be mounted with <code>net use</code> or it can be accessed through the "Network" part of File Explorer.</p>
+      </div>
+      <h3>The Underlying Windows Operating System Architecture</h3>
+      <p>The Windows architecture is made up of two modes, user mode and kernel mode.</p>
+      <h4>Kernel Mode</h4>
+      <p>Kernel mode is the part of the operating system that provides support for fundamental operating system functionality, which is provided by Executive subsystems. The Security Reference Monitor checks to make sure users and programs have appropriate permissions before access is allowed. The Object Manager manages information about files and directories in the system.</p>
+      <p>The kernel also handles input/output operations and controls the scheduling of processes.</p>
+      <p>Kernel mode also has the Hardware Abstraction Layer (HAL), which deals with communicating with the hardware layer.</p>
+      <h4>User Mode</h4>
+      <p>User mode is the part of the operating system that provides support for user interaction. Software that runs in user mode can't access the hardware of the system directly, so user mode provides APIs to allow for communicating with the hardware.</p>
+      <h5>Security Functionality in User Mode: LSASS</h5>
+      <p>The Local Security Authority Subsystem Service (LSASS) is a user mode subsystem that handles security. It simply determines whether login attempts are valid by sending the username and password to SAM, which validates them against the SAM database.</p>
+      <h3>From Service Packs and Hotfixes to Windows Update and Beyond</h3>
+      <p>Updates to Windows come via Service Packs (SPs) and hotfixes. Service Packs are a bundled set of fixes while hotfixes deal with one specific problem.</p>
+      <h3>Accounts and Groups</h3>
+      <h4>Accounts</h4>
+      <p>There are two types of accounts: default accounts and accounts that are created by administrators.</p>
+      <h5>Default Accounts</h5>
+      <p>Administrator and Guest are default accounts. These accounts can't be deleted, but they can be renamed. The Guest account is disabled by default.</p>
+      <div class="ln-box">
+        <p>Anyone can log in to the Guest account. Even though it's limited in the types of permissions it has, its existence makes it easier for an attacker to gain priviledged access. That's why it's a good idea to leave it disabled.</p>
+      </div>
+      <div class="ln-box">
+        <p>It's a good idea to create one unprivileged user account and one Administrator account for each admin. It's not a good idea to create one shared Administrator account because it's not possible to know who's using that account.</p>
+      </div>
+      <h5>Securing Accounts: Some Strategies</h5>
+      <p>Since the Administrator account can be renamed, it's a good idea to rename it something unconspicuous such as "extra".</p>
+      <p>A nonprivileged account named Administrator can also be created to act as a decoy for attackers.</p>
+      <h4>Groups</h4>
+      <p>Groups are used to control access and privileges. It's easier to put users in groups and manage permissions through groups instead of assigning permissions to each user individually.</p>
+      <p>There are global groups and local groups. The recommended way to give users access to resources is to put them in a local group for that particular resource. However, if there are a lot of users to manage, then it gets tedious to edit a bunch of local groups. So the best way to manage users at a large scale is to put users in global groups and then put those global groups in local groups. For example, if someone new is added to a global group, then all the local groups that contain the global group automatically see the new person.</p>
+      <h3>Policies</h3>
+      <p>A policy is a collection of configuration settings that control security.</p>
+      <h4>Account Policy</h4>
+      <p>Some settings covered by the account policy include</p>
+      <ul>
+        <li>keeping password history to prevent password reuse</li>
+        <li>requiring maximum/minimum password age</li>
+        <li>requiring a minimum password length</li>
+        <li>enforcing complex passwords</li>
+        <li>enabling account lockout after n bad login attempts</li>
+      </ul>
+      <h3>Trust</h3>
+      <p>Trust is a way to provide users access to resources in other domains. Suppose a user in domain A wants to access a resource in domain B. Trust is established by putting domain A's global group in domain B's local group; domain B is said to trust domain A in this case.</p>
+      <p>There are four trust models:</p>
+      <ul>
+        <li>no trust: users can't access other domains</li>
+        <li>complete trust: every domain trusts every other domain</li>
+        <li>master domain</li>
+        <li>multiple master domain</li>
+      </ul>
+      <p>In a master domain model, user accounts are put in one domain (a designated accounts domain) while resources are put in other domains (designated resource domains). The resource domains trust the central accounts domain. A multiple master domain means that there are several account domains instead of one central one.</p>
     </div>
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm" crossorigin="anonymous"></script>
