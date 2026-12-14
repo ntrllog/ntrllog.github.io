@@ -1711,7 +1711,7 @@
       <h5>PFS</h5>
       <p>PFS stands for Perfect Forward Secrecy. It means generating a new DH secret for the keying material of the IPsec SA. The idea is to protect VPN traffic in case the original DH secret were to get compromised.</p>
       <div class="ln-box">
-        <p>Let's see what happens if PFS isn't used. Suppose an attacker finds a way to record VPN traffic. And then suppose the attacker somehow discovers the DH secret. The attacker can now decrypt the VPN traffic that they recorded.</p>
+        <p>Let's see what happens if PFS isn't used. Suppose an attacker finds a way to record VPN traffic and store it somewhere for future analysis. And then suppose the attacker somehow discovers the DH secret. With the DH secret, the attacker can now decrypt the VPN traffic that they recorded.</p>
       </div>
       <h5>IKE Phase 2 (Quick Mode): Sending Message 1</h5>
       <p>The initiator sends the first message, which has a proposal payload and a transform payload, just like in main mode. Some of the parameters are different though. For example:</p>
@@ -1870,7 +1870,7 @@
       <h3>RADIUS</h3>
       <p>RADIUS stands for Remote Authentication Dial-In User Service. It is one of the other protocols used for communication between the NAS and the AAA server.</p>
       <h4>Introduction to RADIUS</h4>
-      <p>The RADIUS+ protocol defines what the communication looks like between the access server and the RADIUS server.</p>
+      <p>The RADIUS protocol defines what the communication looks like between the access server and the RADIUS server.</p>
       <p>RADIUS servers are responsible for receiving user connection requests, authenticating the user, and then returning all configuration information necessary to deliver service to the user.</p>
       <h4>RADIUS Communications Architecture</h4>
       <p>RADIUS uses UDP on port 1812.</p>
@@ -1884,7 +1884,6 @@
           <p><code>Hash_A = MD5(authenticator, key)</code></p>
           <p><code>encrypted_password = Hash_A XOR password</code></p>
         </div>
-        <p>Essentially, the header is hashed multiple times (using MD5) and the results are concatenated to produce a pseudo_pad. Then the pseudo_pad is used to obfuscate the data.</p>
       </div>
       <h5>Authentication in RADIUS</h5>
       <p>There are four types of packets used in RADIUS authentication:</p>
