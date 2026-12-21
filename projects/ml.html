@@ -491,6 +491,7 @@
           <td>rainy</td>
         </tr>
       </table>
+      <p>Suppose the goal is to identify which feature (temperature, humidity, or wind) is the best predictor for whether a day will be sunny or rainy.</p>
       <p>There are `7` samples, `4` of them are sunny and `3` of them are rainy. So the probability of a day being sunny is `4/7` and the probability of a day being rainy is `3/7`.</p>
       <p>Calculating the entropy, we get:</p>
       <div class="ln-center">
@@ -598,7 +599,7 @@
         </ol>
       </div>
       <h3>Viewer Discretization Is Advised</h3>
-      <p>One thing that should be noted is that all the values for each feature were categorical values. They weren't numerical. For example, temperature was low, mild, high instead of 60, 75, 91. This is important because a decision tree shouldn't have branches for each numerical value. If the temperature is 90, then check this. If the temperature is 89, then check this. If the temperature is 88 ....</p>
+      <p>One thing that should be noted is that all the values for each feature were categorical values. They weren't numerical. For example, temperature was low, mild, high instead of 60, 75, 91. This is important because a decision tree shouldn't have branches for each numerical value. If the temperature is 90, then check this. If the temperature is 89, then check this. If the temperature is 88... .</p>
       <p>Let's say instead of low, mild, high for temperature, we had actual numerical values.</p>
       <table class="table ln-center">
         <tr>
@@ -740,7 +741,7 @@
         <div class="ln-center">
           <img class="img-fluid" src="../pictures/ml/decision_tree.png" title="I am Groot!">
         </div>
-        <p>Will a 7-year old girl survive? Based on the tree, she will survive no matter what passenger class she is in. So even if there was no data for her passenger class, the tree could still (theoretically) make a prediction.</p>
+        <p>Did a 3-year old girl survive? Based on the tree, she will survive no matter what passenger class she is in. So even if there was no data for her passenger class, the tree could still (theoretically) make a prediction.</p>
       </div>
       <h2 id="linearregression">Linear Regression</h2>
       <p>So far, the algorithms we have looked at only predict categories, like sunny/rainy, sold/not sold, survived/didn't survive. But it is also possible to predict numerical values, like how much something will cost or how much rainfall an area will get.</p>
