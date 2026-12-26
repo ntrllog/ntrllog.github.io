@@ -36,6 +36,7 @@
         <li><a class="dropdown-item" href="#variationoperators">Variation Operators</a></li>
         <li><a class="dropdown-item" href="#populationmanagement">Population Management</a></li>
         <li><a class="dropdown-item" href="#selectionoperators">Selection Operators</a></li>
+        <li><a class="dropdown-item" href="#multimodalproblems">Multimodal Problems</a></li>
         <li><a class="dropdown-item" href="#eavariants">Evolutionary Algorithm Variants</a></li>
         <li><a class="dropdown-item" href="#parametertuning">Parameters and Parameter Tuning</a></li>
         <li><a class="dropdown-item" href="#multiobjective">Multiobjective Evolutionary Algorithms</a></li>
@@ -294,6 +295,28 @@
       <p>There are two inherent, competing forces in evolutionary algorithms. The process of recombination (reproduction) and mutation promotes diversity and represents a push towards novelty. The process of selecting the fittest parents or survivors decreases diversity and represents a push towards quality. By going back and forth between these two forces, evolutionary algorithms balance exploration and exploitation to find optimal results.</p>
       <div class="ln-box">
         <p>Balancing exploration and exploitation is crucial to avoid inefficiency or premature convergence. Premature convergence is the effect of losing population diversity too quickly and getting trapped in a local minimum.</p>
+      </div>
+      <p>Consider this graph of candidate solutions and their fitness values (`f(x)` is an arbitrary objective function). This is what an ideal run of an evolutionary algorithm would look like (the fitness of the solutions keeps improving, and at least one solution reaches optimal fitness):</p>
+      <div class="ln-center">
+        <img class="img-fluid ln-image-small" src="../pictures/ai2/unimodal_exploitation.gif">
+      </div>
+      <p>Looking at a different objective function, this is what premature convergence would look like (the fitness values converge to a local optimum but not the global optimum):</p>
+      <div class="ln-center">
+        <img class="img-fluid ln-image-small" src="../pictures/ai2/multimodal_local_optimum.gif">
+      </div>
+      <p>With exploration (producing solutions with lower fitness), it's possible to escape the local minimum:</p>
+      <div class="ln-center">
+        <img class="img-fluid ln-image-small" src="../pictures/ai2/exploration.gif">
+      </div>
+      <div class="ln-box">
+        <p>In the beginning, exploration is the primary force. Towards the end, exploitation becomes the primary force.</p>
+        <div class="ln-center">
+          <img class="img-fluid" src="../pictures/ai2/exploration_vs_exploitation.png">
+          <p>(image borrowed from the textbook)</p>
+        </div>
+      </div>
+      <div class="ln-box">
+        <p>The three (six?) graphs above depict what we call the "fitness landscape" of the problem.</p>
       </div>
       <h3>Evolutionary Algorithm Components: Representation</h3>
       <p>Recall that earlier we were representing board configurations using coordinates and vectors (permutation encoding). In biological terms, what we were doing was mapping phenotypes (real-world solutions) to genotypes (encoded solutions).</p>
@@ -1363,6 +1386,9 @@
       <div class="ln-box">
         <p>It might seem that by doing this, there is no selection pressure. This is true, and the selection pressure would have to come from survivor selection.</p>
       </div>
+      <h5>Overselection for Large Populations</h5>
+      <p>Sometimes, it might be a good idea to use a large population so that promising regions in the search space aren't missed.</p>
+      <p>The population is ranked by fitness, then split into two groups. One group contains the top `x%` and the other contains the remaining `(100-x)%`. `80%` of the selection operations come from the first group, and the other `20%` come from the other group.</p>
       <h3>Survivor Selection</h3>
       <p>The selection methods we just looked at can technically be used for survivor selection as well. But several methods have been developed specifically for survivor selection.</p>
       <h4>Age-Based Replacement</h4>
@@ -1402,6 +1428,86 @@
       <div class="ln-box">
         <p>Takeover time is a metric defined for <em>selection</em>, not evolutionary algorithms in general. After all, with the variation operators, it's not really possible for copies of an individual to fill the population.</p>
       </div>
+      <h2 id="multimodalproblems">Multimodal Problems</h2>
+      <p>Multimodal problems are problems that contain multiple local optima. An example of a multimodal problem is designing an antenna, where very different shapes can still perform well.</p>
+      <div class="ln-center">
+        <img class="img-fluid ln-image-small" src="../pictures/ai2/multimodal.png">
+      </div>
+      <p>Sometimes, the goal isn't to find the best solution, but to find multiple good solutions. Either way, diversity is important so that multiple high-fitness regions can be explored.</p>
+      <p>Theoretically, having an infinite population will lead to finding multiple optima. However, we can only work with a finite population, and that leads to a natural problem called genetic drift. Genetic drift is the random loss of diversity in a population caused by chance in selection.</p>
+      <p>For example, suppose the population is split 50/50 into two different but equally fit groups. Then suppose parent selection forms a mating pool that happens to have a 49/51 split. Now one group is more favored, and that will cause the split to widen further until the other group is wiped out.</p>
+      <div class="ln-center">
+        <img class="img-fluid ln-image-small" src="../pictures/ai2/genetic_drift.gif">
+      </div>
+      <div class="ln-box">
+        <p>Genetic drift is intensified by panmictic mixing. Panmictic mixing is allowing any two parents to be selected for recombination. This makes genetic drift worse because it treats the population as one whole group instead of recognizing any boundaries between groups.</p>
+      </div>
+      <h3>Preserving Diversity</h3>
+      <p>We've seen that diversity is important for multimodal problems, and we've also seen that diversity can naturally disappear. So we need ways to preserve diversity.</p>
+      <p>There are explicit ways to do this where specific changes are made to the operators and implicit ways where a specific setup is used to allow diverse solutions to survive but doesn't guarantee it.</p>
+      <h4>Fitness Sharing (explicit)</h4>
+      <p>If one group contains more individuals than another group, then parent selection is more likely to pick parents from that group. To help mitigate the effect of strength in numbers, fitness sharing reduces the fitness of individuals in large groups so that individuals in smaller groups have a higher chance to be selected.</p>
+      <div class="ln-box">
+        <p>For an individual `i`, its shared fitness is calculated by</p>
+        <div class="ln-center">
+          <p>`f'(i)=(f(i))/(sum_jsh(d(i,j))`</p>
+          <p>`sh(d)={(1-(d/(sigma_(share)))^alpha,if d le sigma_(share)),(0,text(otherwise)):}`</p>
+        </div>
+        <p>where</p>
+        <ul>
+          <li>`d` (distance) is a measure of how far apart `i` is from `j` (i.e., how similar `i` is to `j`)</li>
+          <li>`sigma_(share)` (share radius) denotes how far apart two individuals can be from each other and still be considered as in the same group</li>
+        </ul>
+        <p>Basically, an individual's fitness is divided by how many individuals are in its group.</p>
+      </div>
+      <div class="ln-box">
+        <p>If the formula were to use</p>
+        <div class="ln-center">
+          <p>`sh(d)={(1,if d lt sigma_(share)),(0,text(otherwise)):}`</p>
+        </div>
+        <p>then an individual's shared fitness would essentially be a count of how many neighbors it has.</p>
+        <p>In the original formula, an individual's shared fitness is based not only on how many neighbors it has, but also how far away those neighbors are. The farther away those neighbors are, the less impact it has on the individual's shared fitness.</p>
+      </div>
+      <h4>Crowding (explicit)</h4>
+      <p>To maintain diversity, individuals that are unique/different shouldn't be removed from the population. So the idea behind crowding is that when children are produced, they should only replace individuals that are similar to them.</p>
+      <p>In the original version of crowding, the offspring replaced the most similar of a few randomly chosen members of the population. In deterministic crowding, the offspring only replace the parents that produced them (if they're fitter than the parents).</p>
+      <div class="ln-box">
+        <p>Let `p_1,p_2` be parents and let `o_1,o_2` be the offspring they produce. Let `d(p,o)` be the distance between a parent and an offspring.</p>
+        <ul>
+          <li>If `d(p_1,o_1)+d(p_2,o_2) lt d(p_1,o_2)+d(p_2,o_1)`, then `p_1` competes with `o_1` and `p_2` competes with `o_2`.</li>
+          <li>If `d(p_1,o_2)+d(p_2,o_1) lt d(p_1,o_1)+d(p_2,o_2)`, then `p_1` competes with `o_2` and `p_2` competes with `o_1`.</li>
+        </ul>
+      </div>
+      <div class="ln-box">
+        <p>With crowding, because fitness is only compared between similar individuals, groups with high fitness can't take out groups with low fitness. This results in groups preserving their member count.</p>
+      </div>
+      <div class="ln-box">
+        <p>This figure shows the ideal population distribution that fitness sharing aims to create (top) and the ideal population distribution that crowding aims to create (bottom).</p>
+        <div class="ln-center">
+          <img class="img-fluid ln-image-small" src="../pictures/ai2/fitness_sharing_vs_crowding.png">
+          <p>(image borrowed from the textbook)</p>
+        </div>
+      </div>
+      <h4>Automatic Speciation Using Mating Restrictions (explicit)</h4>
+      <p>As scary as this heading may sound, all this is saying is that only similar parents can reproduce. Informally, members of the population belong to different species, and only parents belonging to the same species can reproduce.</p>
+      <p>One way to define a species is to group individuals by their similarity.</p>
+      <p>Another way to define a species is to assign tags to each individual so that only parents with similar tags can reproduce. These tags are randomly initialized and undergo the same recombination and mutation operations.</p>
+      <h4>Running Multiple Populations in Tandem: Island Model EAs (implicit)</h4>
+      <p>The population can first be divided into multiple groups (islands). Each island runs the evolutionary algorithm on its own population, and after a number of generations (called epochs), some individuals from each island move to another island (this process is called migration).</p>
+      <div class="ln-box">
+        <p>This is also called parallel EAs.</p>
+      </div>
+      <p>Having subpopulations evolve independently of each other promotes exploration, because each island will theoretically produce radically different individuals. Migrating individuals to new islands also promotes exploration, particularly when the migrated individuals are selected for reproduction.</p>
+      <p>How often migration happens, how many individuals are migrated, and which individuals are migrated all affect exploration though. If migration happens too frequently, then all subpopulations will converge to the same solution; if it doesn't happen enough, then some of the subpopulations might converge quickly, wasting computational effort. If too many individuals and highly-fit individuals are migrated, then those will also lead to rapid convergence.</p>
+      <div class="ln-box">
+        <p>There is also the choice of whether individuals are moved or copied to different islands.</p>
+      </div>
+      <div class="ln-box">
+        <p>Since each island is running independently, each island can use different recombination and/or variation operators.</p>
+      </div>
+      <h4>Spatial Distribution Within One Population: Cellular EAs (implicit)</h4>
+      <p>Instead of dividing the population into independent islands, cellular EAs divide the population into overlapping groups, called demes. It's kinda like having the edges of the islands touch each other, so that one individual living on the edges belongs to multiple islands.</p>
+      <p>In each generation, the parent and survival selection process is run on each deme, where replacement only happens within the deme. Because individuals can belong to more than one deme, they can be selected multiple times, allowing good solutions to slowly spread across demes.</p>
       <h2 id="eavariants">Evolutionary Algorithm Variants</h2>
       <p>As we've seen, there are many choices for which representation, selection operators, and variation operators to use. The set of choices that are used defines an "instance" of an evolutionary algorithm.</p>
       <p>Historically, many different types of evolutionary algorithms have been developed.</p>
@@ -1429,10 +1535,17 @@
           <td>Generational</td>
         </tr>
       </table>
-      <p>The mutation probability is typically low since there is more emphasis on recombination as the preferred way of generating offspring.</p>
+      <p>This has become known as the simple GA (SGA).</p>
+      <div class="ln-box">
+        <p>There are some flaws in the SGA, and it is missing a lot of new features (some of which were probably designed to fix the problems with SGA) such as elitism, non-generational models for replacement, stochastic universal sampling, rank-based selection, and uniform crossover.</p>
+      </div>
       <p>GA is typically used for straightforward binary representation problems, function optimization, and teaching evolutionary algorithms.</p>
       <h3>Evolution Strategies</h3>
       <p>Evolution strategies (ES) were developed in the 1960s by Rechenberg and Schwefel in their study of shape optimization.</p>
+      <div class="ln-box">
+        <p>The earliest ESs were two-membered algorithms, which means that the algorithm works with two individuals at a time: one parent and one child. So only one parent was needed to produce one child (via mutation). This also means that the population size is just `1`.</p>
+        <p>Later on, multi-membered ESs were developed, resulting in `(mu+lambda)` and `(mu,lambda)` ESs.</p>
+      </div>
       <table class="table table-bordered">
         <tr>
           <td>Representation</td>
@@ -1444,7 +1557,7 @@
         </tr>
         <tr>
           <td>Mutation</td>
-          <td>Gaussian perturbation</td>
+          <td>Gaussian perturbation*</td>
         </tr>
         <tr>
           <td>Parent selection</td>
@@ -1459,7 +1572,22 @@
           <td>Self-adaptation of mutation step sizes</td>
         </tr>
       </table>
-      <p>Self-adaptation means that the mutation step size changes from generation to generation. This is implemented by Rechenberg's `1//5` success rule, which scales `sigma` by a factor depending on the success rate of a mutation (whatever that means).</p>
+      <div class="ln-box">
+        <p>*The mutation values are random numbers selected from a Gaussian distribution with mean `0` and standard deviation `sigma`, where `sigma` is the mutation step size.</p>
+      </div>
+      <p>The development of ES led to the discovery of self-adapting parameters. This means that the parameters (such as mutation step size `sigma`) are encoded into the representation and coevolve with the solutions.</p>
+      <div class="ln-box">
+        <p>ES works with extended chromosomes `(:bar x,bar p:)` where `bar x in bbbR^n` and `bar p` contains the algorithm parameters.</p>
+      </div>
+      <div class="ln-box">
+        <p>Rechenberg also proposed a way for adjusting step sizes, and it is now known as the  `1//5` success rule. A mutation is successful if the child that is produced is fitter than the parent. He discovered that the optimal ratio of successful mutations to all mutations is `1/5`. So the `1//5` success rule is</p>
+        <ul>
+          <li>if more than `1/5` succeeded, increase `sigma`</li>
+          <li>if fewer than `1/5` succeeded, decrease `sigma`</li>
+        </ul>
+      </div>
+      <p>Recombination in ES involves two parents creating one child. It can either be discrete, where each allele is an exact copy of one of the parents, or intermediate, where each allele is an average of each parent. The same parents can be used for each allele (local recombination) or each allele can come from a different pair of parents (global recombination).</p>
+      <p>ESs typically use global recombination. Discrete is recommended for generating solutions and intermediary is recommended for the parameters.</p>
       <div class="ln-box">
         <p>Here are some different types of recombination methods. `i` is the index of the gene, `x` and `y` are the parents, and `z` is the child.</p>
         <table class="table table-bordered ln-center">
@@ -1479,14 +1607,11 @@
             <td>global discrete</td>
           </tr>
         </table>
-        <p>ESs typically use global recombination.</p>
       </div>
-      <div class="ln-box">
-        <p>`(mu,lambda)` selection is generally preferred over `(mu+lambda)` selection because `(mu+lambda)` has a tendency to keep bad solutions (and the traits that produce the bad solutions) around for a large number of generations.</p>
-      </div>
+      <p>Selection is done using `(mu,lambda)` selection. It is generally preferred over `(mu+lambda)` selection because `(mu+lambda)` has a tendency to keep bad solutions (and the traits that produce the bad solutions) around for a large number of generations.</p>
       <p>ESs are typically used for numerical optimization and shape optimization.</p>
       <h3>Evolutionary Programming</h3>
-      <p>Evolutionary programming (EP) was developed in the 1960s by Fogel et al. in their study of generating artificial intelligence (by attempting to simulate evolution as a learning process).</p>
+      <p>Evolutionary programming (EP) was developed in the 1960s by Fogel et al. in their study of generating artificial intelligence. They wanted to simulate evolution as a learning process, meaning that a population gradually gets better at dealing with its environment through trial, error, and feedback.</p>
       <table class="table table-bordered">
         <tr>
           <td>Representation</td>
@@ -1515,12 +1640,12 @@
       </table>
       <p>The notable thing about EP is that there is no recombination. This is because each individual is seen as a distinct species, so it doesn't make sense theoretically to perform recombination. This also means that only `1` parent is needed to produce a child, so there's not really a parent selection mechanism.</p>
       <div class="ln-box">
-        <p>This has, of course, led to much debate and study on the performance of algorithms with and without recombination.</p>
+        <p>This has, of course, led to much debate and study on the performance of algorithms with and without recombination. The general consensus is that mutation is better early on while recombination does better later on.</p>
       </div>
       <p>Survivor selection is implemented using stochastic round-robin tournaments.</p>
       <p>EP is typically used for numerical optimization.</p>
       <h3>Genetic Programming</h3>
-      <p>Genetic programming (GP) was developed in the 1990s by Koza.</p>
+      <p>Genetic programming (GP) was developed in the 1990s by Koza. While the previous EAs are more geared towards optimization problems, GP is more geared towards modeling problems, i.e., finding a model that best fits the data.</p>
       <table class="table table-bordered">
         <tr>
           <td>Representation</td>
@@ -1543,10 +1668,9 @@
           <td>Generational replacement</td>
         </tr>
       </table>
-      <p>Similarly to GA, the mutation probability is low for GP. In fact, Koza suggested using a mutation rate of `0%`. The idea behind not needing mutation is that recombination already has a large shuffling effect, so it's kind of a mutation operator already.</p>
+      <p>Also unlike the previous EAs, GP uses either recombination or mutation to produce offspring rather than recombination followed by mutation.</p>
       <div class="ln-box">
-        <p>For large population sizes, over-selection is a method that is used for parent selection.</p>
-        <p>The population is ranked by fitness, then split into two groups. One group contains the top `x%` and the other contains the remaining `(100-x)%`. `80%` of the selection operations come from the first group, and the other `20%` come from the other group.</p>
+        <p>Koza suggested using a mutation rate of `0%`. The idea behind not needing mutation is that recombination already has a large shuffling effect, so it's kind of a mutation operator already.</p>
       </div>
       <p>GP is typically used for machine learning tasks, like prediction and classification.</p>
       <h3>Differential Evolution</h3>
@@ -1573,18 +1697,27 @@
           <td>Deterministic elitist replacement (parent vs. child)</td>
         </tr>
       </table>
-      <p>The notable thing about DE is that `3` parents are needed to create a new child. We can see why when we look at how differential mutation works. Basically, the vector difference of two parents is added to another parent to produce the child.</p>
-      <p>Let `x,y,z` be the parents. The scaled vector difference of `y` and `z` is denoted as `p`, the perturbation vector. The child produced is denoted `x'`. `F` is the scaling factor that controls the rate at which the population evolves.</p>
-      <div class="ln-center">
-        <p>`p = F*(y-z)`</p>
-        <p>`x' = x + p`</p>
+      <p>The notable thing about DE is that `3` parents are needed (for mutation) to create a new child. Basically, the vector difference of two parents is added to another parent to produce the child.</p>
+      <div class="ln-box">
+        <p>This is how differential mutation works.</p>
+        <p>Let `x,y,z` be the parents. The scaled vector difference of `y` and `z` is denoted as `p`, the perturbation vector. The vector produced, denoted `x'`, is called the mutant vector. `F` is the scaling factor that controls the rate at which the population evolves.</p>
+        <div class="ln-center">
+          <p>`p = F*(y-z)`</p>
+          <p>`x' = x + p`</p>
+        </div>
       </div>
-      <p>For recombination, uniform crossover is used, meaning that each gene either comes from the first parent or the second parent. But there is a slight difference from the usual uniform crossover; there is a crossover probability `C_r in [0,1]` that decides the probability of picking the gene from the first parent.</p>
+      <p>For recombination, uniform crossover is used, meaning that each gene either comes from the first parent or the second parent. But there is a slight difference from the usual uniform crossover; there is a crossover probability `C_r in [0,1]` that decides the probability of picking the gene from the first parent (so the probability is not 50/50). There's one more twist: at one random position, the allele is always taken from the first parent so that there is no chance that the child ends up as a duplicate of the second parent.</p>
+      <ol>
+        <li>Each evolutionary cycle starts with creating a mutant population. Each mutant is created from three randomly chosen vectors in the population.</li>
+        <li>Then recombination is performed on each mutant with a member of the population. The offspring produced form a trial population.</li>
+        <li>Then survivor selection happens between each member of the trial population and the original population. The fitter members win.</li>
+      </ol>
       <p>DE is typically applied to nonlinear and nondifferentiable continuous space functions.</p>
       <h2 id="parametertuning">Parameters and Parameter Tuning</h2>
       <p>Each evolutionary algorithm variant differs in their choices for which operators to use. These choices are the parameters of the algorithm. There are two categories of parameters: symbolic parameters and numeric parameters.</p>
       <p>Symbolic parameters are the categorical aspects of the algorithm. For example, what type of parent selection should be used? Or what type of recombination should be used?</p>
-      <p>Numeric parameters are the, well, numeric aspects of the algorithm. For example, what should the population size be? Or what should be the mutation probability?</p>
+      <p>Numeric parameters are the parameters that are defined by numbers. For example, what should the population size be? Or what should the mutation probability be?</p>
+      <p>An evolutionary algorithm is defined by the set of symbolic parameters, and an evolutionary algorithm instance is defined by the set of symbolic and numeric parameters.</p>
       <p>Here's an example with three evolutionary algorithm instances `A_1`, `A_2`, and `A_3`.</p>
       <table class="table table-bordered ln-center">
         <tr>
@@ -1666,43 +1799,54 @@
           <td>n.a.</td>
         </tr>
       </table>
-      <p>More formally, an evolutionary algorithm instance is a set of symbolic and numeric parameters.</p>
-      <div class="ln-center">
-        <p>`A_i=(S,N)`</p>
-        <p>`S={text(representation), text(recombination), text(mutation), text(parent selection), text(survivor selection)}`</p>
-        <p>`N={p_m, sigma, p_c, mu, lambda, k}`</p>
-      </div>
-      <p>where</p>
-      <ul>
-        <li>`p_m in [0,1]`</li>
-        <li>`sigma in RR^+`</li>
-        <li>`p_c in [0,1]`</li>
-        <li>`mu in NN`</li>
-        <li>`lambda in NN`</li>
-        <li>`k in NN`</li>
-      </ul>
-      <p>For two instances `A_i=(S_i,N_i)` and `A_j=(S_j,N_j)`, they are considered distinct evolutionary algorithms if at least one of the symbolic parameters is different.</p>
-      <div class="ln-center">
-        <p>`A_i ne A_j` if `S_i ne S_j`</p>
-      </div>
-      <p>They are considered variants of each other if they have the same symbolic parameters but different numeric parameters.</p>
-      <div class="ln-center">
-        <p>`A_i ~ A_j` if `S_i = S_j` and `N_i ne N_j`</p>
-      </div>
-      <p>In the above example, `A_1` and `A_2` are variants of each other and `A_1` and `A_3` are distinct algorithms.</p>
-      <h3>Designing Evolutionary Algorithms</h3>
-      <p>Abstractly, there are three layers for an evolutionary algorithm: the design layer, the algorithm layer, and the application layer. The design layer involves choosing the parameters to create the algorithm instance. I think the algorithm layer involves defining what type of evolutionary algorithm it is, like identifying it as a genetic algorithm for example. The application layer involves running the algorithm on a real-world problem.</p>
-      <p>With this, there are essentially two problems to solve: finding a solution to a real-world problem (optimization problem) and finding a set of parameters to design an algorithm to find those solutions (design problem). As a result, there are two types of quality assessments: one at the algorithm layer and one at the application layer.</p>
-      <p>At the algorithm layer, we have utility and testing. Utility is the measure of an EA's performance (e.g., number of fitness evaluations, algorithm runtime). Testing is the process of calculating and comparing utilities.</p>
-      <p>At the application layer, we have fitness and evaluation. Fitness is the measure of a solution's quality. Evaluation is the process of calculating and comparing fitness values.</p>
-      <h3>The Tuning Problem</h3>
-      <p>Parameter tuning refers to deciding what the parameters are before the algorithm is run.</p>
       <div class="ln-box">
-        <p>Parameter control refers to adjusting the parameters while the algorithm is running. It can be deterministic (e.g., depending on how much time has passed), adaptive (changing based on the feedback from the search results), or self-adaptive (changing based on the quality of the solutions).</p>
+        <p>More formally,</p>
+        <div class="ln-center">
+          <p>`A_i=(S,N)`</p>
+          <p>`S={text(representation), text(recombination), text(mutation), text(parent selection), text(survivor selection)}`</p>
+          <p>`N={p_m, sigma, p_c, mu, lambda, k}`</p>
+        </div>
+        <p>where</p>
+        <ul>
+          <li>`p_m in [0,1]`</li>
+          <li>`sigma in RR^+`</li>
+          <li>`p_c in [0,1]`</li>
+          <li>`mu in NN`</li>
+          <li>`lambda in NN`</li>
+          <li>`k in NN`</li>
+        </ul>
       </div>
-      <p>A tuner is a search algorithm that looks for the best set of parameters. In order to test a tuner's performance, we need a utility function that assigns a performance score to the tuner. Some measures that could be used for utility are mean best fitness and average number of evaluations to a solution.</p>
-      <h4>Tuning by Generate-and-Test</h4>
-      <p>The general flow for tuning is to generate sets of parameters and test each set. Since EAs are stochastic, the testing needs to be repeated several times. (Depending on the type of tuner -- iterative or non-iterative -- the generation of the parameters can happen once.)</p>
+      <p>Two algorithms are considered to be different if at least one of the symbolic parameters are different from each other.</p>
+      <div class="ln-box">
+        <div class="ln-center">
+          <p>`A_i ne A_j` if `S_i ne S_j`</p>
+        </div>
+      </div>
+      <p>If two algorithms have the same symbolic parameters but different numeric parameters, then they are considered variants of the same EA.</p>
+      <div class="ln-box">
+        <div class="ln-center">
+          <p>`A_i ~ A_j` if `S_i = S_j` and `N_i ne N_j`</p>
+        </div>
+      </div>
+      <h3>Designing Evolutionary Algorithms</h3>
+      <p>With so many possible parameters and parameter values, picking ones that will work well is an optimization problem itself. So we have this new problem to solve on top of the problem that we're trying to solve with an EA (which will be referred to as the problem instance).</p>
+      <p>An evolutionary algorithm can be organized into three layers: the design layer, the algorithm layer, and the application layer. The design layer involves choosing the parameters for the EA. The algorithm layer is the EA instance. The application layer is the problem we're trying to solve (the problem instance).</p>
+      <div class="ln-box">
+        <p>The upper part (design layer and algorithm layer) is the algorithm design part, and the lower part (algorithm layer and application layer) is the problem solving part.</p>
+      </div>
+      <p>The design layer optimizes the algorithm layer, and the algorithm layer optimizes the application layer.</p>
+      <div class="ln-center">
+        <p>`{:("design layer"),(underset("optimizes")(darr)),("algorithm layer"),(underset("optimizes")(darr)),("application layer"):}`</p>
+      </div>
+      <p>In the other direction, the application layer provides feedback on how good the algorithm layer is, and the algorithm layer provides feedback on how good the design layer is.</p>
+      <div class="ln-center">
+        <p>`{:("design layer"),(overset("solution quality")(uarr)),("algorithm layer"),(overset("algorithm quality")(uarr)),("application layer"):}`</p>
+      </div>
+      <p>To distinguish between the two different problems we have to solve, we'll use different terms to refer to quality. At the application layer, the quality of a solution is called fitness, and the process of measuring it is called evaluation. At the algorithm layer, the quality of a set of parameters is called utility, and the process of measuring it is called testing.</p>
+      <div class="ln-box">
+        <p>While fitness and utility are very similar to each other, one big difference between them is that fitness is deterministic while utility is stochastic. That is, a solution's fitness will always be the same when evaluated by a specific objective function, no matter how many times that function is run.</p>
+        <p>On the other hand, running the same EA instance on the same problem several times will usually give different results because the initial population, mutation, recombination, and selection involve random choices.</p>
+      </div>
       <div class="ln-box">
         <p>Utility is defined formally as</p>
         <div class="ln-center">
@@ -1721,6 +1865,29 @@
         </div>
         <p>where `n` is the number of runs and `A_i^((j))` is the algorithm used on the `j^(th)` run.</p>
       </div>
+      <h3>The Tuning Problem</h3>
+      <p>Parameter tuning refers to finding a good set of parameters to use.</p>
+      <p>This problem is difficult for a number of reasons:</p>
+      <ul>
+        <li>Parameters can't be optimized one by one because they all effect each other
+          <ul>
+            <li>for example, diversity can be created by recombination or mutation</li>
+          </ul>
+        </li>
+        <li>Trying all different possible combinations is time consuming
+          <ul>
+            <li>testing just `5` values for `4` parameters leads to `5^4=625` different setups
+          </ul>
+        </li>For numerical parameters, the best values may not be the ones we used for testing</li>
+        <li>There is no universally optimal configuration that is best for all problems</li>
+      </ul>
+      <p>A tuner is a search algorithm that looks for the best set of parameters. In order to test a tuner's performance, we need a utility function that assigns a performance score to the tuner. Some measures that could be used for utility are mean best fitness and average number of evaluations to a solution.</p>
+      <div class="ln-box">
+        <p>Besides optimizing an EA, tuning can also be used to analyze an EA's performance by looking at how its performance varies with different parameters.</p>
+      </div>
+      <h3>Tuning by Generate-and-Test</h3>
+      <p>The general flow for tuning is to generate sets of parameters and test each set. Since EAs are stochastic, the testing needs to be repeated several times.</p>
+      <p>A non-iterative tuner initializes all the parameters at the beginning while an iterative tuner starts with a small set of parameters and generates new ones based on which parameters are currently performing well.</p>
       <div class="ln-box">
         <h2 id="multiobjective">Multiobjective Evolutionary Algorithms</h2>
         <p>So far, we've been dealing with problems where the goal is to optimize only one objective function. But in the real world, most problems have multiple objectives that need to be minimized or maximized. For example, when buying a car, we want to find a nice balance between price and reliability.</p>
