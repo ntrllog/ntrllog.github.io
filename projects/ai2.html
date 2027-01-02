@@ -40,8 +40,8 @@
         <li><a class="dropdown-item" href="#eavariants">Evolutionary Algorithm Variants</a></li>
         <li><a class="dropdown-item" href="#parametertuning">Parameters and Parameter Tuning</a></li>
         <li><a class="dropdown-item" href="#multiobjective">Multiobjective Evolutionary Algorithms</a></li>
-        <li><a class="dropdown-item" href="#ml">Machine Learning</a></li>
         <li><a class="dropdown-item" href="#llm">LLMs</a></li>
+        <li><a class="dropdown-item" href="#ml">Machine Learning</a></li>
       </ul>
     </div>
     <div class="container ln-line-height">
@@ -1959,12 +1959,6 @@
       <h3>Solving Multiobjective Problems</h3>
       <p>Early attempts at solving problems with multiple objective functions was to split the population into groups and assign each group one objective function. The fittest members of each group (judged by the group's assigned objective function) were then selected to become parents.</p>
       <p>Later efforts focused on dominance rather than absolute fitness. So individuals were ranked based on how many individuals they dominated.</p>
-      <h2 id="ml">Machine Learning</h2>
-      <p>ML is a subfield of AI broadly defined as a machine's capability to imitate intelligent human behavior.</p>
-      <div class="ln-box">
-        <p>Tom Mitchell's definition of machine learning says that a computer learns from experience `E` with respect to some task `T` and performance measure `P` if its performance at task `T`, as measured by `P`, improves with experience `E`.</p>
-        <p>Basically, if a computer gets better at doing something after being exposed to new information (e.g. a dataset), then it is "learning".</p>
-      </div>
       <h2 id="llm">LLMs</h2>
       <p>Generative AI is a type of AI that creates new content based on what it has learned from existing content. One example of a generative model is a large language model (LLM). At its core, LLMs are word predictors, that is, they generate text by predicting what words should be used.</p>
       <p>For example, suppose we have the sentence, "When I hear rain on my roof, I _ in my kitchen." Using the surrounding words for context, an LLM makes predictions for what word(s) should go in the blank by assigning probabilties to word(s) that the LLM has seen in similar contexts. Some choices could be</p>
@@ -2491,6 +2485,149 @@
       </div>
       <h4>Multi-head Attention</h4>
       <p>Doing all of this with only one set of weight matrices `W_q`, `W_k`, `W_v` is implementing single-head attention. Doing all of this (in parallel) with multiple sets of weight matrices `W_q`, `W_k`, `W_v` is implementing multi-head attention.</p>
+      <h2 id="ml">Machine Learning</h2>
+      <div class="ln-box">
+        <p>This section will be stuff I didn't cover in the <a href="ml.html" target="_blank">machine learning</a> resource and/or stuff I think I will be tested on.</p>
+      </div>
+      <p>ML is a subfield of AI broadly defined as a machine's capability to imitate intelligent human behavior.</p>
+      <div class="ln-box">
+        <p>Tom Mitchell's definition of machine learning says that a computer learns from experience `E` with respect to some task `T` and performance measure `P` if its performance at task `T`, as measured by `P`, improves with experience `E`.</p>
+        <p>Basically, if a computer gets better at doing something after being exposed to new information (e.g. a dataset), then it is "learning".</p>
+      </div>
+      <p>There are three types of machine learning:</p>
+      <ul>
+        <li>supervised learning: the dataset has inputs and labeled outputs and the goal is to make predictions</li>
+        <li>unsupervised learning: the dataset has only inputs and the goal is to look for structure or patterns</li>
+        <li>reinforcement learning: an agent takes actions in an environment and learns from the rewards it receives</li>
+      </ul>
+      <h3>Supervised Learning</h3>
+      <p>In supervised learning, where `X` represents the inputs and `Y` represents the outputs, there is a general relationship `Y=f(X)+epsilon` where `f` is an unknown function that tries to capture the relationship between `X` and `Y` and `epsilon` accounts for the stuff that can't be captured by any relationship between `X` and `Y`.</p>
+      <h4>Estimation and Prediction</h4>
+      <p>There are two problems to be solved in machine learning: estimation and prediction. Estimation is trying to find the `f` that captures the relationship between `X` and `Y`. Prediction is using the estimation to guess what the value of an output will be.</p>
+      <div class="ln-box">
+        <p>Let `hat f` be the function that tries to estimate `f` and let `hat Y=hat (f)(X)` be the predicted output. Since `hat f` is an estimate of `f`, it will likely not be `f` exactly, i.e., there will be some error. This error is referred to as reducible error because it can be minimized with ML techniques. However, even if `hat f = f`, some of the data may not follow this relationship because of unknown factors (e.g., outliers from luck or random chance). This type of error is referred to as irreducible error.</p>
+      </div>
+      <h5>Inference</h5>
+      <p>Estimating `f` not only allows for prediction, but also allows for inference. Inference is using the estimation to understand how the inputs and output are related.</p>
+      <p>For example, suppose we have advertising data for sales of a product and the advertising budget for TV, radio, and newspaper. An example of prediction is "Given this TV, radio and newspaper budget, what will sales be?". An example of inference is "Which of these media actually influence sales, and by how much?"</p>
+      <h4>Parametric and Non-Parametric</h4>
+      <p>There are two ways to estimate `f`. Parametric methods try to fit the data to an equation; for example, linear regression finds the best line that fits the data. Non-parametric methods look at how the data is organized to determine the shape of `f`; for example, the structure of a decision tree is built by repeatedly splitting the training data with yes/no questions.</p>
+      <div class="ln-box">
+        <p>Parametric methods are simpler and easier to interpret, but may not capture complex patterns. Non-parametric methods are more flexible but require more data to generalize well.</p>
+        <p>Deciding between the two methods depends on whether we want to prioritize simplicity and interpretability (good for inference) or flexibility and accuracy.</p>
+      </div>
+      <h4>Measuring the Quality of Fit</h4>
+      <p>We can measure how well `hat f` estimates `f` by seeing how close the predictions are to the actual data. This can be done by calculating mean squared error (MSE).</p>
+      <div class="ln-box">
+        <div class="ln-center">
+          <p>`1/nsum_(i=1)^n(y_i-hat (f)(x_i))^2`</p>
+        </div>
+      </div>
+      <p>Generally, a lower MSE means that `hat f` is a good fit for the data, but it could also be a result of overfitting (in which case, it will perform poorly on new data).</p>
+      <h4>Bias and Variance</h4>
+      <p>A model can be described by its bias and variance.</p>
+      <div class="ln-box">
+        <p>Expected MSE can be split into three parts:</p>
+        <div class="ln-center">
+          <p>`E(y_0-hat (f)(x_0))^2=text(Var)(hat (f)(x_0))+[text(Bias)(hat (f)(x_0))]^2+Var(epsilon)`</p>
+        </div>
+      </div>
+      <p>Bias is the error introduced by using a `hat f` that is too simple. Variance is the error introduced by using different training datasets.</p>
+      <h4>SVM</h4>
+      <p>A kernel is a function that measures the similarity of two observations as if they had been mapped into a higher-dimensional feature space without computing the mapping.</p>
+      <h3>Dimensionality Reduction</h3>
+      <p>Dimensionality reduction involves finding lower-dimensional representations of high-dimensional data, i.e., compressing data with many variables into fewer variables while keeping as much useful information as possible.</p>
+      <h4>PCA</h4>
+      <p>PCA creates new, uncorrelated variables (principal components) that are linear combinations of the original features. Each component is a dimension and it tries to capture the variance of the data in that dimension.</p>
+      <h4>Nonlinear Dimensionality Reduction</h4>
+      <p>PCA works well when the data lies near a flat line, plane, or hyperplane. However, when the data lies on a curved surface, using a nonlinear dimensionality reduction method is better.</p>
+      <div class="ln-center">
+        <img class="img-fluid ln-image-small" src="../pictures/ai2/swiss_roll_linear_projection_loss.png">
+        <p>(generated by Claude)</p>
+      </div>
+      <p>Nonlinear dimensionality reduction is also called manifold learning, and the goal of manifold learning is to unravel the underlying structure of the data, i.e., discover the lower-dimensional structure hidden within high-dimensional data.</p>
+      <p>Even though we want a lower-dimensional representation of the data, we still want to preserve the key properties of the original data. This means that</p>
+      <ul>
+        <li>pairwise distances between points should be maintained as much as possible
+          <ul>
+            <li>the global structure of the data should be maintained</li>
+          </ul>
+        </li>
+        <li>neighboring points in the original high-dimensional space should remain close in the low-dimensional space
+          <ul>
+            <li>the local structure of the data should be maintained</li>
+          </ul>
+        </li>
+      </ul>
+      <p>For example, in the image above, global structure is lost in the bottom-left reduction because A and B look like they're next to each other but they're actually on opposite ends of the roll. Local structure is lost in the top-right reduction because C and D look like they're right next to each other even though they're not.</p>
+      <p>Two examples of nonlinear dimensionality reduction methods are t-SNE and UMAP. Both are useful for exploratory data analysis and are commonly used to visualize complex datasets in lower dimensions, particularly to find clusters and outliers.</p>
+      <h5>t-SNE</h5>
+      <p>t-SNE stands for "t-distributed Stochastic Neighbor Embedding". It converts distances between data points into probabilities representing how likely points are to be neighbors. Unlike PCA, which is more focused on finding a global structure, t-SNE is more focused on preserving local structure.</p>
+      <p>One of the hyperparameters for t-SNE is perplexity, which controls local and global structure balance. It's a guess we as to how many close neighbors each point has.</p>
+      <div class="ln-box">
+        <p>Using a perplexity that is too low can result in clusters being overly separated or disconnected (resulting in high bias and high variance). Using a perplexity that is too high can result in clusters being less distinct or overlapping.</p>
+        <div class="ln-center">
+          <img class="img-fluid" src="../pictures/ai2/tsne_perplexity.png">
+          <p>(image borrowed from my professor)</p>
+        </div>
+      </div>
+      <h5>UMAP</h5>
+      <p>UMAP stands for "Uniform Manifold Approximation and Projection". It works in a two-step process:</p>
+      <ol>
+        <li>Constructs an abstract graph representation of the data</li>
+        <li>Optimizes the representation to produce a low-dimensional representation</li>
+      </ol>
+      <p>The abstract graph it creates is a graph of connectivity between data points. The distances between the points in the new graph may not be the same as the distances in the original data; UMAP is more concerned with capturing the topological structure of the data rather than exact distances.</p>
+      <p>One of the hyperparameters UMAP uses is <code>n_neighbors</code>. It controls the balance between how much local/global structure is maintained.</p>
+      <div class="ln-center">
+        <img class="img-fluid ln-image-small" src="../pictures/ai2/umap_n_neighbors.png">
+        <p>(image borrowed from my professor)</p>
+      </div>
+      <p>Another one of the hyperparameters is <code>min_dist</code>, which controls how tightly data points are clustered.</p>
+      <div class="ln-center">
+        <img class="img-fluid ln-image-small" src="../pictures/ai2/umap_min_dist.png">
+        <p>(image borrowed from my professor)</p>
+      </div>
+      <h5>UMAP Advantages Over t-SNE</h5>
+      <ul>
+        <li>Faster</li>
+        <li>Scales better with dataset size and dimensionality</li>
+        <li>Better preserves global structure</li>
+        <li>More meaningful and consistent results</li>
+      </ul>
+      <h3>Unsupervised Learning</h3>
+      <p>The goal of unsupervised learning is to discover interesting things about the data, such as whether there's an informative way to visualize the data.</p>
+      <h4>Clustering</h4>
+      <p>One way to do this is by clustering, which is a set of techniques for finding subgroups (clusters) in a dataset such that observations within the same cluster are as similar as possible.</p>
+      <h5>K-means Clustering</h5>
+      <p>This clustering method divides the data into `k` clusters.</p>
+      <div class="ln-box">
+        <p>K-means clustering is an optimization problem, where the thing being minimized is within-cluster variation, denoted as `W(C_k)`, which is a measure of the amount by which observations within a cluster differ from each other.</p>
+        <div class="ln-center">
+          <p>`text(minimize){sum_(k=1)^KW(C_k)}`</p>
+        </div>
+        <p>Typically, Euclidean distance is used to define variation.</p>
+        <div class="ln-center">
+          <p>`W(C_k)=1/abs(C_k)sum_(i,i'inC_k)sum_(j=1)^p(x_(ij)-x_(i'j))^2`</p>
+        </div>
+      </div>
+      <p>The algorithm for finding clusters works by</p>
+      <ol>
+        <li>Assigning each observation a random cluster assignment</li>
+        <li>Calculating the cluster centroid</li>
+        <li>Reassigning each observation to the cluster whose centroid is closest</li>
+        <li>Repeating 2 and 3 until the cluster assignments stop changing</li>
+      </ol>
+      <div class="ln-box">
+        <p>This algorithm is guaranteed to converge to a local minimum because when each point moves to its nearest centroid (which is the point that minimizes the distance to all members of the cluster), its distance from all members of the cluster can't get bigger.</p>
+        <p>However, this algorithm isn't guaranteed to converge to the global minimum because it depends on the initial assignment of the clusters.</p>
+      </div>
+      <div class="ln-box">
+        <p>The complexity of one iteration is `k*n*d` where `n` is the number of points and `d` is the time required to compute the distance between a pair of points.</p>
+      </div>
+      <p>The optimal value for `k` can depend on the application domain (for example, if there are five different types of bacteria, then `k=5`). Otherwise, trying different values of `k` and using the elbow method is the way to go.</p>
+      <h5>Hierarchical Clustering</h5>
+      <p>This clustering method creates a dendrogram, which shows all different ways the data can be clustered.</p>
     </div>
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm" crossorigin="anonymous"></script>
