@@ -1167,7 +1167,7 @@
         <p>`J=1/msum_(i=1)^m||x^((i))-mu_(c^((i)))||^2`</p>
         <p>where `mu_(c^((i)))` is the cluster centroid for `x^((i))`</p>
       </div>
-      <p>So each time perform clustering, we calculate `J` and pick the clustering with the lowest `J`.</p>
+      <p>So each time we perform clustering, we calculate `J` and pick the clustering with the lowest `J`.</p>
       <h3>Divide and Cluster</h3>
       <p>Sometimes the data won't be so easily separable, but it would still be helpful to group the data into clusters. For product segmentation, it would be useful to categorize clothing into sizes, like small, medium, large:</p>
       <div id="kmeans1"></div>
@@ -1242,8 +1242,8 @@
       <div class="ln-center">
         <p>`text(Softplus)(x) = log(1+e^x)`</p>
       </div>
-      <h3>Building Logical Operators</h3>
       <div class="ln-box">
+        <h3>Building Logical Operators</h3>
         <p>As a reminder, here's the sigmoid function:</p>
         <div id="nn3"></div>
         <p>Using this as the activation function (represented by `g`), we can simulate all of the binary operators, like logical not, and, or, nor, xor, etc.</p>
@@ -2559,34 +2559,40 @@
         <img class="img-fluid" src="../pictures/ml/svm_15.png">
       </div>
       <div class="ln-box">
-        <p>The function that transforms the data into a higher-dimensional space is denoted as `Phi:x rarr varphi(x)` where `varphi(x)` is the higher-dimensional space. In the 1D `rarr` 2D example, the function `Phi` is defined as `Phi:x rarr [[x],[x^2]]`. In the 2D `rarr` 3D example, the function is `Phi:[[x_1],[x_1]] rarr [[x_1],[x_2],[x_1^2+x_2^2]]`.</p>
+        <p>The function that transforms the data into a higher-dimensional space is denoted as `Phi:x rarr varphi(x)` where `varphi(x)` is the higher-dimensional space. In the 1D `rarr` 2D example, the function `Phi` is defined as `Phi:x rarr [[x],[x^2]]`. In the 2D `rarr` 3D example, the function is `Phi:[[x_1],[x_2]] rarr [[x_1],[x_2],[x_1^2+x_2^2]]`.</p>
       </div>
-      <p>So the main idea for non-linear SVMs is to transform the data into a higher-dimensional feature space where the data is linearly separable. However, there are several problems we have to deal with.</p>
-      <ul>
-        <li>What is the best new space?</li>
-        <li>What is the best function `Phi`?</li>
-        <li>Working in higher dimensions results in higher computational complexity</li>
-      </ul>
+      <p>So the main idea for non-linear SVMs is to transform the data into a higher-dimensional feature space where the data is linearly separable. But what is the best space to use? And even if we did know, it would be computationally expensive to transform the data into that higher-dimensional space.</p>
       <h4>The Kernel Trick</h4>
+      <p>Trial and error is generally the best way to find out what higher-dimensional space to use. To address the second problem, we can actually avoid transforming the data into that higher dimension by using the kernel trick.</p>
+      <p>The original space is
+      <div class="ln-center">
+        <p>`y=text(Sign)(sum_(i=1)^nalpha_iy_i bb x_i^T bb x+b)`</p>
+      </div>
+      <p>Using `Phi` to transform the data, the new space is
+      <div class="ln-center">
+        <p>`y=text(Sign)(sum_(i=1)^nalpha_iy_ivarphi(bb x_i)^Tvarphi(bb x)+b)`</p>
+      </div>
+      <p>It might look like we need to calculate `varphi(bb x_i)^T` and `varphi(bb x)` in order to calculate `varphi(bb x_i)^Tvarphi(bb x)`. However, we don't need to do this if we can find a kernel function `K` such that</p>
+      <div class="ln-center">
+        <p>`K(bb x_i, bb x_j)=varphi(bb x_i)^Tvarphi(bb x_j)`</p>
+      </div>
       <div class="ln-box">
-        <p>The original space is
+        <p>For example, for two points `x,z`, consider the kernel function</p>
         <div class="ln-center">
-          <p>`y=text(Sign)(sum_(i=1)^nalpha_iy_i bb x_i^T bb x+b)`</p>
+          <p>`K=(x*z)^2`</p>
         </div>
-        <p>Using `Phi` to transform the data, the new space is
+        <p>If we let `x=(a,b)` and `z=(c,d)` we get</p>
         <div class="ln-center">
-          <p>`y=text(Sign)(sum_(i=1)^nalpha_iy_ivarphi(bb x_i)^Tvarphi(bb x)+b)`</p>
+          <p>`(x*z)^2=(ac+bd)^2`</p>
+          <p>`=a^2c^2+2abcd+b^2d^2`</p>
+          <p>`=(a^2,sqrt(2)ab,b^2)*(c^2,sqrt(2)cd,d^2)`</p>
         </div>
-        <p>In transforming the data, we calculate the inner product `varphi(bb x_i)^Tvarphi(bb x)`. We don't actually need to know what `varphi(x)` is; we just need to know what `varphi(bb x_i)^Tvarphi(bb x)` is. What this means is that we don't actually need to know what the higher-dimensional space looks like.</p>
-        <p>We can define a kernel function `K` such that</p>
-        <div class="ln-center">
-          <p>`K(bb x_i, bb x_j)=varphi(bb x_i)^Tvarphi(bb x_j)`</p>
-        </div>
-        <p>The kernel function performs the inner product in the higher-dimensional space.</p>
-        <p>So now the classifier is the equation</p>
-        <div class="ln-center">
-          <p>`y=text(Sign)(sum_(i=1)^nalpha_iy_iK(bb x_i, bb x)+b)`</p>
-        </div>
+        <p>Notice what we have here. We have a dot product in three-dimensional space that is equivalent to a dot product in two-dimensional space.</p>
+        <p>So instead of transforming the points into three-dimensional space and then taking their dot product, we can just take their dot product in two-dimensional space and still get the same result.</p>
+      </div>
+      <p>So now the classifier is the equation</p>
+      <div class="ln-center">
+        <p>`y=text(Sign)(sum_(i=1)^nalpha_iy_iK(bb x_i, bb x)+b)`</p>
       </div>
       <div class="ln-box">
         <p>Some commonly-used kernel functions:</p>
